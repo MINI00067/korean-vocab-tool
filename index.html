@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한국어 어휘장 & 빈칸 채우기 문제 생성기 - 20년 경력 어휘 교사 도구</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #FAF9F6;
+      color: #1E293B;
+    }
+
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .vocab-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        margin-bottom: 12px !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 14px !important;
+      }
+      .print-full {
+        grid-column: span 2 / span 2 !important;
+      }
+      .print-quiz-item {
+        break-inside: avoid;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        padding: 12px !important;
+        margin-bottom: 10px !important;
+      }
+      .blank-input {
+        border: none !important;
+        border-bottom: 1.5px solid #1E293B !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        min-width: 90px !important;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.35s ease-out forwards;
+    }
+
+    .blank-input.active-blank {
+      border-color: #4F46E5;
+      background-color: #EEF2FF;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-20 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">한국어 어휘장 & 빈칸 문제 생성기</h1>
+          <p class="text-xs sm:text-sm text-slate-500">한국어 교육 20년 노하우 기반 · 5대 어휘장 & 맞춤형 연습 문제 도구</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="copyBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-slate-700 text-sm font-medium transition shadow-sm active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="copyBtnLabel">어휘장 복사</span>
+        </button>
+        <button id="printBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-sm active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>학습지 인쇄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 입력 영역 카드 -->
+    <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6 mb-6 no-print">
+      <form id="vocabForm" class="flex flex-col md:flex-row md:items-end gap-3.5">
+        <div class="flex-1">
+          <label for="wordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">제시어 입력</label>
+          <input
+            id="wordInput"
+            type="text"
+            value="봄"
+            placeholder="예: 봄, 여름, 학교, 음식, 여행..."
+            required
+            class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-slate-800 placeholder-slate-400 transition"
+          />
+        </div>
+
+        <div class="w-full md:w-44">
+          <label for="levelSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">학습자 등급</label>
+          <select
+            id="levelSelect"
+            class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 text-slate-800 font-medium transition"
+          >
+            <option value="1급">1급 (초급 입문)</option>
+            <option value="2급" selected>2급 (초급 완성)</option>
+            <option value="3급">3급 (중급 입문)</option>
+            <option value="4급">4급 (중급 완성)</option>
+            <option value="5급">5급 (고급 입문)</option>
+            <option value="6급">6급 (고급 완성)</option>
+          </select>
+        </div>
+
+        <button
+          id="generateBtn"
+          type="submit"
+          class="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>어휘장 생성하기</span>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-4 border-t border-stone-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 mr-1">빠른 추천 제시어:</span>
+        <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-stone-200 transition" data-word="봄">봄</button>
+        <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-stone-200 transition" data-word="학교">학교</button>
+        <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-stone-200 transition" data-word="음식">음식</button>
+        <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-stone-200 transition" data-word="가족">가족</button>
+        <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-stone-200 transition" data-word="여행">여행</button>
+      </div>
+    </section>
+
+    <!-- 메인 탭 네비게이션 -->
+    <nav class="flex items-center gap-2 mb-6 border-b border-stone-200 no-print" aria-label="화면 전환 탭">
+      <button id="tabVocabBtn" type="button" class="px-5 py-3 text-sm sm:text-base font-bold border-b-2 border-teal-700 text-teal-800 transition flex items-center gap-2 -mb-px">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span>어휘장 보기</span>
+      </button>
+      <button id="tabQuizBtn" type="button" class="px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-500 hover:text-indigo-700 transition flex items-center gap-2 -mb-px">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>빈칸 채우기 문제</span>
+        <span id="quizCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">8</span>
+      </button>
+    </nav>
+
+    <!-- 오류 안내 메시지 박스 -->
+    <div id="errorBox" class="hidden mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3 no-print">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <div class="text-sm">
+        <p class="font-semibold">어휘장을 생성하는 중 문제가 발생했습니다.</p>
+        <p id="errorMessage" class="mt-0.5 text-rose-700">잠시 후 다시 시도해 주세요.</p>
+      </div>
+    </div>
+
+    <!-- 로딩 상태 표시 -->
+    <div id="loadingBox" class="hidden py-16 text-center no-print">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 mb-4">
+        <svg class="animate-spin w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+      </div>
+      <h2 id="loadingTitle" class="text-lg font-bold text-slate-800">어휘장을 설계하고 있습니다...</h2>
+      <p id="loadingSubtitle" class="text-sm text-slate-500 mt-1">학습자 등급에 맞는 일상 어휘와 예구를 선별하는 중입니다.</p>
+    </div>
+
+    <!-- [탭 1] 어휘장 결과 섹션 -->
+    <div id="resultSection">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 pb-3 border-b-2 border-teal-700/20">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="resultLevelBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">2급</span>
+            <span class="text-xs font-medium text-slate-500">한국어 어휘 확장 학습지</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">
+            제시어: <span id="resultWord" class="text-teal-700">봄</span>
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-lg font-medium">
+            <span class="text-amber-500 font-bold">★</span> 해당 등급에서 어려울 수 있는 어휘 → 쉬운 말 풀이
+          </span>
+          <button id="goToQuizBtn" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold transition active:scale-95">
+            <span>이 어휘장으로 빈칸 문제 만들기</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+          <span class="hidden print-only text-slate-500 font-medium">이름: _______________  날짜: ____년 __월 __일</span>
+        </div>
+      </div>
+
+      <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 print-grid"></div>
+    </div>
+
+    <!-- [탭 2] 빈칸 채우기 문제 섹션 -->
+    <div id="quizSection" class="hidden">
+      <section class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-5 mb-6 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+            <div>
+              <label for="quizCountSelect" class="block text-xs font-bold text-slate-600 mb-1.5">문항 수 선택</label>
+              <select id="quizCountSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-800">
+                <option value="5">5문제 (간단 확인용)</option>
+                <option value="8" selected>8문제 (표준 학습지)</option>
+                <option value="10">10문제 (심화 평가용)</option>
+              </select>
+            </div>
+            <div>
+              <label for="quizTypeSelect" class="block text-xs font-bold text-slate-600 mb-1.5">문제 유형 선택</label>
+              <select id="quizTypeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-800">
+                <option value="wordbank" selected>보기에서 고르기 (보기 박스 제공)</option>
+                <option value="write">직접 쓰기 (힌트만 제공)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="generateQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+            <span>AI로 빈칸 문제 자동 생성</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 pb-3 border-b-2 border-indigo-600/20">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="quizLevelBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">2급</span>
+            <span class="text-xs font-medium text-slate-500">한국어 어휘 빈칸 채우기 연습 문제</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">
+            주제: <span id="quizWordTitle" class="text-indigo-700">봄</span> <span class="text-lg font-medium text-slate-500">어휘 연습</span>
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggleTeacherAnswerBtn" type="button" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-slate-700 text-xs font-semibold transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="teacherToggleText">교사용 정답 보기</span>
+          </button>
+          <span class="hidden print-only text-xs text-slate-600 font-medium">이름: _______________  날짜: ____년 __월 __일  점수: ____ / <span id="printTotalScore">8</span></span>
+        </div>
+      </div>
+
+      <p id="quizInstruction" class="text-sm font-medium text-slate-700 mb-4">
+        ※ <보기>에서 알맞은 단어를 골라 빈칸에 쓰세요.
+      </p>
+
+      <div id="wordBankContainer" class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold text-indigo-800 uppercase tracking-wider"><보기></span>
+          <span class="text-xs text-indigo-600/80 no-print">단어를 클릭하면 선택한 빈칸에 자동으로 들어갑니다.</span>
+        </div>
+        <div id="wordBankList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="scoreBanner" class="hidden mb-6 p-4 rounded-2xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-700 text-white font-bold flex items-center justify-center text-lg" id="scoreIcon">✓</div>
+          <div>
+            <p class="font-bold text-teal-900 text-base" id="scoreHeadline">채점이 완료되었습니다!</p>
+            <p class="text-xs text-teal-700" id="scoreDetail">틀린 문제는 아래 정답과 해설을 확인해 보세요.</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-extrabold text-teal-800" id="scoreValue">0 / 8</span>
+        </div>
+      </div>
+
+      <div id="quizList" class="space-y-3.5 mb-7"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2 no-print">
+        <button id="gradeQuizBtn" type="button" class="px-7 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold shadow-sm transition flex items-center gap-2 active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>채점하기</span>
+        </button>
+        <button id="resetQuizBtn" type="button" class="px-5 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-700 font-semibold transition flex items-center gap-2 active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>다시 풀기</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="mt-auto py-5 border-t border-stone-200 bg-white text-center text-xs text-slate-400 no-print">
+    한국어 어휘 교육 지원 도구 · Gemini API 기반 자동 어휘장 생성기
+  </footer>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-800 text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 no-print">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">복사되었습니다.</span>
+  </div>
+
+  <script>
+    const INITIAL_DATA = {
+      word: "봄",
+      level: "2급",
+      fields: [
+        {
+          title: "의미 관계 어휘장",
+          subtitle: "의미적 관련성을 가진 단어",
+          items: [
+            { word: "여름", example: "여름에 바다로 휴가를 가다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "가을", example: "가을 하늘이 맑고 높다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "겨울", example: "겨울에 눈이 많이 오다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "따뜻하다", example: "날씨가 따뜻하다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "포근하다", example: "포근한 봄 날씨", tag: "", isDifficult: true, easyExplanation: "따뜻하고 부드럽다" },
+            { word: "쌀쌀하다", example: "아침에는 아직 쌀쌀하다", tag: "", isDifficult: true, easyExplanation: "조금 춥다" }
+          ]
+        },
+        {
+          title: "통합 관계 어휘장",
+          subtitle: "함께 사용되는 단어(연어)",
+          items: [
+            { word: "오다", example: "드디어 봄이 오다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "지나다", example: "봄이 빨리 지나다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "기다리다", example: "따뜻한 봄을 기다리다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "느끼다", example: "공원에서 봄을 느끼다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "맞이하다", example: "새로운 봄을 맞이하다", tag: "", isDifficult: true, easyExplanation: "기쁘게 반기다" },
+            { word: "타다", example: "요즘 자꾸 봄을 타다", tag: "", isDifficult: true, easyExplanation: "계절 때문에 기분이 변하다" }
+          ]
+        },
+        {
+          title: "상하 관계 어휘장",
+          subtitle: "상위어와 하위어의 계층",
+          items: [
+            { word: "계절", example: "가장 좋아하는 계절", tag: "상위어", isDifficult: false, easyExplanation: "" },
+            { word: "3월", example: "3월에 새 학기가 시작하다", tag: "하위어", isDifficult: false, easyExplanation: "" },
+            { word: "4월", example: "4월에 벚꽃이 피다", tag: "하위어", isDifficult: false, easyExplanation: "" },
+            { word: "5월", example: "5월에 어린이날이 있다", tag: "하위어", isDifficult: false, easyExplanation: "" },
+            { word: "초봄", example: "초봄에는 아직 춥다", tag: "하위어", isDifficult: true, easyExplanation: "봄의 시작" },
+            { word: "늦봄", example: "늦봄에는 낮에 덥다", tag: "하위어", isDifficult: true, easyExplanation: "봄의 끝" }
+          ]
+        },
+        {
+          title: "연상 어휘장",
+          subtitle: "이 단어에서 떠오르는 단어",
+          items: [
+            { word: "벚꽃", example: "주말에 벚꽃을 구경하다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "소풍", example: "김밥을 싸서 소풍을 가다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "나비", example: "꽃 위에 나비가 앉다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "입학", example: "3월에 대학교에 입학하다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "개나리", example: "길가에 개나리가 피다", tag: "", isDifficult: true, easyExplanation: "봄에 피는 노란 꽃" },
+            { word: "새싹", example: "나무에 새싹이 나다", tag: "", isDifficult: true, easyExplanation: "새로 나오는 작은 잎" },
+            { word: "황사", example: "황사 때문에 마스크를 쓰다", tag: "", isDifficult: true, easyExplanation: "봄에 날아오는 누런 먼지" }
+          ]
+        },
+        {
+          title: "어휘 형성 어휘장",
+          subtitle: "합성어와 파생어",
+          items: [
+            { word: "봄날", example: "따뜻한 봄날에 산책하다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "봄비", example: "봄비가 조용히 내리다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "봄바람", example: "시원한 봄바람이 불다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "봄옷", example: "두꺼운 옷을 넣고 봄옷을 꺼내다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "봄꽃", example: "산에 봄꽃이 많이 피다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "봄방학", example: "봄방학에 가족과 여행을 가다", tag: "", isDifficult: false, easyExplanation: "" },
+            { word: "봄나물", example: "봄나물로 비빔밥을 만들다", tag: "", isDifficult: true, easyExplanation: "봄에 먹는 채소" }
+          ]
+        }
+      ]
+    };
+
+    const INITIAL_QUIZ_DATA = {
+      word: "봄",
+      level: "2급",
+      questions: [
+        {
+          sentence: "4월에는 공원에 분홍색 ___이/가 예쁘게 핍니다.",
+          answer: "벚꽃",
+          hint: "봄에 피는 분홍색 꽃",
+          sourceField: "연상 어휘장",
+          explanation: "4월 봄에 피는 대표적인 분홍색 꽃은 '벚꽃'입니다."
+        },
+        {
+          sentence: "날씨가 좋아서 친구들과 김밥을 싸서 공원으로 ___을/를 갔습니다.",
+          answer: "소풍",
+          hint: "야외로 놀러 가는 것",
+          sourceField: "연상 어휘장",
+          explanation: "봄에 도시락을 싸서 야외로 나가는 활동을 '소풍'이라고 합니다."
+        },
+        {
+          sentence: "오늘은 바람도 안 불고 날씨가 아주 ___.",
+          answer: "포근합니다",
+          hint: "포근하다 (따뜻하고 부드럽다)",
+          sourceField: "의미 관계 어휘장",
+          explanation: "'포근하다'는 날씨가 따뜻하고 부드러울 때 쓰는 표현입니다."
+        },
+        {
+          sentence: "창문을 여니까 시원하고 부드러운 ___이/가 불어옵니다.",
+          answer: "봄바람",
+          hint: "봄 + 바람",
+          sourceField: "어휘 형성 어휘장",
+          explanation: "봄에 부는 바람을 뜻하는 합성어는 '봄바람'입니다."
+        },
+        {
+          sentence: "오늘은 ___ 때문에 하늘이 뿌옇고 먼지가 많아서 마스크를 썼습니다.",
+          answer: "황사",
+          hint: "봄에 날아오는 누런 먼지",
+          sourceField: "연상 어휘장",
+          explanation: "봄철에 날아오는 누런 모래 먼지를 '황사'라고 합니다."
+        },
+        {
+          sentence: "동생은 올해 3월에 대학교에 ___했습니다.",
+          answer: "입학",
+          hint: "학교에 새로 들어감",
+          sourceField: "연상 어휘장",
+          explanation: "3월에 새 학교에 들어가는 것을 '입학'이라고 합니다."
+        },
+        {
+          sentence: "날씨가 따뜻해져서 두꺼운 겨울옷을 넣고 가벼운 ___을/를 꺼냈습니다.",
+          answer: "봄옷",
+          hint: "봄 + 옷",
+          sourceField: "어휘 형성 어휘장",
+          explanation: "봄에 입는 가벼운 옷을 '봄옷'이라고 합니다."
+        },
+        {
+          sentence: "추운 겨울이 빨리 끝나고 따뜻한 봄이 오기를 ___.",
+          answer: "기다립니다",
+          hint: "기다리다",
+          sourceField: "통합 관계 어휘장",
+          explanation: "'봄을 기다리다'는 봄과 자주 함께 쓰이는 통합 관계(연어)입니다."
+        }
+      ]
+    };
+
+    const FIXED_FIELD_META = [
+      { number: 1, title: "의미 관계 어휘장", subtitle: "의미적 관련성을 가진 단어" },
+      { number: 2, title: "통합 관계 어휘장", subtitle: "함께 사용되는 단어(연어)" },
+      { number: 3, title: "상하 관계 어휘장", subtitle: "상위어와 하위어의 계층" },
+      { number: 4, title: "연상 어휘장", subtitle: "이 단어에서 떠오르는 단어" },
+      { number: 5, title: "어휘 형성 어휘장", subtitle: "합성어와 파생어" }
+    ];
+
+    let currentData = INITIAL_DATA;
+    let currentQuizData = INITIAL_QUIZ_DATA;
+    let activeTab = "vocab";
+    let quizType = "wordbank";
+    let showTeacherAnswers = false;
+    let isGraded = false;
+    let activeBlankIndex = 0;
+
+    const vocabForm = document.getElementById("vocabForm");
+    const wordInput = document.getElementById("wordInput");
+    const levelSelect = document.getElementById("levelSelect");
+    const generateBtn = document.getElementById("generateBtn");
+    const chipBtns = document.querySelectorAll(".chip-btn");
+    const copyBtn = document.getElementById("copyBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    const printBtn = document.getElementById("printBtn");
+    const loadingBox = document.getElementById("loadingBox");
+    const loadingTitle = document.getElementById("loadingTitle");
+    const loadingSubtitle = document.getElementById("loadingSubtitle");
+    const errorBox = document.getElementById("errorBox");
+    const errorMessage = document.getElementById("errorMessage");
+    const resultSection = document.getElementById("resultSection");
+    const resultWord = document.getElementById("resultWord");
+    const resultLevelBadge = document.getElementById("resultLevelBadge");
+    const vocabGrid = document.getElementById("vocabGrid");
+    const toast = document.getElementById("toast");
+    const toastMessage = document.getElementById("toastMessage");
+
+    const tabVocabBtn = document.getElementById("tabVocabBtn");
+    const tabQuizBtn = document.getElementById("tabQuizBtn");
+    const quizCountBadge = document.getElementById("quizCountBadge");
+    const goToQuizBtn = document.getElementById("goToQuizBtn");
+    const quizSection = document.getElementById("quizSection");
+    const quizCountSelect = document.getElementById("quizCountSelect");
+    const quizTypeSelect = document.getElementById("quizTypeSelect");
+    const generateQuizBtn = document.getElementById("generateQuizBtn");
+    const quizLevelBadge = document.getElementById("quizLevelBadge");
+    const quizWordTitle = document.getElementById("quizWordTitle");
+    const printTotalScore = document.getElementById("printTotalScore");
+    const toggleTeacherAnswerBtn = document.getElementById("toggleTeacherAnswerBtn");
+    const teacherToggleText = document.getElementById("teacherToggleText");
+    const quizInstruction = document.getElementById("quizInstruction");
+    const wordBankContainer = document.getElementById("wordBankContainer");
+    const wordBankList = document.getElementById("wordBankList");
+    const scoreBanner = document.getElementById("scoreBanner");
+    const scoreIcon = document.getElementById("scoreIcon");
+    const scoreHeadline = document.getElementById("scoreHeadline");
+    const scoreDetail = document.getElementById("scoreDetail");
+    const scoreValue = document.getElementById("scoreValue");
+    const quizList = document.getElementById("quizList");
+    const gradeQuizBtn = document.getElementById("gradeQuizBtn");
+    const resetQuizBtn = document.getElementById("resetQuizBtn");
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 2500);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      errorBox.classList.add("hidden");
+      if (tab === "vocab") {
+        tabVocabBtn.className = "px-5 py-3 text-sm sm:text-base font-bold border-b-2 border-teal-700 text-teal-800 transition flex items-center gap-2 -mb-px";
+        tabQuizBtn.className = "px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-500 hover:text-indigo-700 transition flex items-center gap-2 -mb-px";
+        resultSection.classList.remove("hidden");
+        quizSection.classList.add("hidden");
+        copyBtnLabel.textContent = "어휘장 복사";
+      } else {
+        tabVocabBtn.className = "px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-500 hover:text-teal-700 transition flex items-center gap-2 -mb-px";
+        tabQuizBtn.className = "px-5 py-3 text-sm sm:text-base font-bold border-b-2 border-indigo-600 text-indigo-700 transition flex items-center gap-2 -mb-px";
+        resultSection.classList.add("hidden");
+        quizSection.classList.remove("hidden");
+        copyBtnLabel.textContent = "문제지 복사";
+      }
+    }
+
+    tabVocabBtn.addEventListener("click", () => switchTab("vocab"));
+    tabQuizBtn.addEventListener("click", () => switchTab("quiz"));
+
+    goToQuizBtn.addEventListener("click", () => {
+      switchTab("quiz");
+      if (currentQuizData.word !== currentData.word || currentQuizData.level !== currentData.level) {
+        handleGenerateQuiz();
+      }
+    });
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderVocabFields(data) {
+      currentData = data;
+      resultWord.textContent = data.word;
+      resultLevelBadge.textContent = data.level;
+      vocabGrid.innerHTML = "";
+
+      const fields = Array.isArray(data.fields) ? data.fields : [];
+
+      FIXED_FIELD_META.forEach((meta, idx) => {
+        const fieldData = fields[idx] || { items: [] };
+        const items = Array.isArray(fieldData.items) ? fieldData.items : [];
+        const isLastCard = idx === 4;
+
+        const card = document.createElement("article");
+        card.className = `vocab-card animate-fade-in bg-white rounded-2xl border border-stone-200 shadow-sm p-5 flex flex-col ${isLastCard ? "md:col-span-2 print-full" : ""}`;
+        card.style.animationDelay = `${idx * 60}ms`;
+
+        const headerHtml = `
+          <div class="flex items-start justify-between gap-2 pb-3 mb-3.5 border-b border-stone-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-teal-700 text-white text-sm font-bold flex items-center justify-center shrink-0">${meta.number}</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">${meta.number}. ${meta.title}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${meta.subtitle}</p>
+              </div>
+            </div>
+            <span class="text-xs font-semibold text-slate-400 bg-stone-100 px-2 py-0.5 rounded-md shrink-0">${items.length}개</span>
+          </div>
+        `;
+
+        const listClass = isLastCard
+          ? "grid grid-cols-1 md:grid-cols-2 gap-2.5"
+          : "space-y-2.5";
+
+        const itemsHtml = items.map(item => {
+          const word = escapeHtml(item.word);
+          const example = escapeHtml(item.example);
+          const tag = item.tag ? escapeHtml(item.tag.replace(/^\[|\]$/g, "")) : "";
+          const isDifficult = Boolean(item.isDifficult && item.easyExplanation);
+          const easyExplanation = escapeHtml(item.easyExplanation);
+
+          let tagBadge = "";
+          if (tag) {
+            const isHypernym = tag.includes("상위");
+            const badgeColor = isHypernym
+              ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+              : "bg-teal-50 text-teal-700 border-teal-200";
+            tagBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeColor} mr-1.5 shrink-0">[${tag}]</span>`;
+          }
+
+          const difficultHtml = isDifficult
+            ? `
+              <div class="mt-1.5 flex items-center flex-wrap gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+                  <span class="text-amber-500 font-bold">★</span>
+                  <span class="text-amber-600">→</span>
+                  <span>${easyExplanation}</span>
+                </span>
+              </div>
+            `
+            : "";
+
+          return `
+            <li class="p-3 rounded-xl bg-stone-50/70 hover:bg-stone-100/80 border border-stone-100 transition">
+              <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 leading-relaxed">
+                ${tagBadge}
+                <span class="font-bold text-slate-900 text-[15px]">${word}</span>
+                <span class="text-slate-600 text-sm">(${example})</span>
+              </div>
+              ${difficultHtml}
+            </li>
+          `;
+        }).join("");
+
+        card.innerHTML = `${headerHtml}<ul class="${listClass}">${itemsHtml}</ul>`;
+        vocabGrid.appendChild(card);
+      });
+    }
+
+    function renderQuiz(quizData) {
+      currentQuizData = quizData;
+      isGraded = false;
+      activeBlankIndex = 0;
+
+      const questions = Array.isArray(quizData.questions) ? quizData.questions : [];
+      quizWordTitle.textContent = quizData.word;
+      quizLevelBadge.textContent = quizData.level;
+      quizCountBadge.textContent = questions.length;
+      printTotalScore.textContent = questions.length;
+      scoreBanner.classList.add("hidden");
+
+      if (quizType === "wordbank") {
+        quizInstruction.textContent = "※ <보기>에서 알맞은 단어를 골라 빈칸에 쓰세요.";
+        wordBankContainer.classList.remove("hidden");
+        renderWordBank(questions);
+      } else {
+        quizInstruction.textContent = "※ 괄호 안의 힌트를 참고하여 빈칸에 알맞은 말을 직접 쓰세요.";
+        wordBankContainer.classList.add("hidden");
+      }
+
+      quizList.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "print-quiz-item animate-fade-in bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 transition";
+        card.style.animationDelay = `${idx * 40}ms`;
+        card.dataset.index = idx;
+
+        const safeSentence = escapeHtml(q.sentence);
+        const inputHtml = `<input type="text" data-q-index="${idx}" class="blank-input inline-block w-32 sm:w-36 mx-1 px-2.5 py-1 text-center font-bold text-indigo-700 bg-stone-50 border-b-2 border-indigo-300 rounded-t-lg focus:outline-none transition" placeholder="정답 입력" autocomplete="off" />`;
+        const formattedSentence = safeSentence.includes("___")
+          ? safeSentence.replace("___", inputHtml)
+          : `${safeSentence} ${inputHtml}`;
+
+        const hintHtml = quizType === "write" && q.hint
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-stone-100 text-slate-600 text-xs font-medium ml-2">힌트: ${escapeHtml(q.hint)}</span>`
+          : "";
+
+        const sourceBadge = q.sourceField
+          ? `<span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-md no-print">${escapeHtml(q.sourceField)}</span>`
+          : "";
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="text-[15px] sm:text-base text-slate-800 leading-loose font-medium">
+                  ${formattedSentence}
+                  ${hintHtml}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="grade-mark hidden text-lg font-extrabold"></span>
+                  ${sourceBadge}
+                </div>
+              </div>
+              <div class="answer-feedback ${showTeacherAnswers ? "" : "hidden"} mt-2.5 pt-2.5 border-t border-stone-100 text-xs sm:text-sm flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="font-bold text-teal-700">정답: ${escapeHtml(q.answer)}</span>
+                <span class="text-slate-500">| ${escapeHtml(q.explanation || "")}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        quizList.appendChild(card);
+      });
+
+      const inputs = quizList.querySelectorAll(".blank-input");
+      inputs.forEach((input, idx) => {
+        if (idx === 0) input.classList.add("active-blank");
+        input.addEventListener("focus", () => {
+          inputs.forEach(el => el.classList.remove("active-blank"));
+          input.classList.add("active-blank");
+          activeBlankIndex = idx;
+        });
+      });
+    }
+
+    function renderWordBank(questions) {
+      wordBankList.innerHTML = "";
+      const shuffledAnswers = shuffleArray(questions.map(q => q.answer));
+      shuffledAnswers.forEach((ans) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wordbank-chip px-3.5 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-slate-800 border border-indigo-200 text-sm font-semibold shadow-sm transition active:scale-95";
+        btn.textContent = ans;
+        btn.addEventListener("click", () => {
+          const inputs = quizList.querySelectorAll(".blank-input");
+          if (inputs.length === 0) return;
+
+          const targetInput = inputs[activeBlankIndex] || inputs[0];
+          targetInput.value = ans;
+
+          let nextIdx = -1;
+          for (let i = 0; i < inputs.length; i++) {
+            const checkIdx = (activeBlankIndex + 1 + i) % inputs.length;
+            if (!inputs[checkIdx].value.trim()) {
+              nextIdx = checkIdx;
+              break;
+            }
+          }
+          if (nextIdx !== -1) {
+            inputs.forEach(el => el.classList.remove("active-blank"));
+            inputs[nextIdx].classList.add("active-blank");
+            activeBlankIndex = nextIdx;
+          }
+        });
+        wordBankList.appendChild(btn);
+      });
+    }
+
+    gradeQuizBtn.addEventListener("click", () => {
+      const questions = currentQuizData.questions || [];
+      const inputs = quizList.querySelectorAll(".blank-input");
+      let correctCount = 0;
+
+      questions.forEach((q, idx) => {
+        const card = quizList.children[idx];
+        const input = inputs[idx];
+        const gradeMark = card.querySelector(".grade-mark");
+        const feedback = card.querySelector(".answer-feedback");
+        const userVal = (input.value || "").trim().replace(/\s+/g, "");
+        const correctVal = (q.answer || "").trim().replace(/\s+/g, "");
+
+        gradeMark.classList.remove("hidden", "text-teal-600", "text-rose-500");
+        input.classList.remove("border-teal-500", "text-teal-700", "border-rose-400", "text-rose-600");
+
+        if (userVal === correctVal) {
+          correctCount++;
+          gradeMark.textContent = "O";
+          gradeMark.classList.add("text-teal-600");
+          input.classList.add("border-teal-500", "text-teal-700");
+        } else {
+          gradeMark.textContent = "X";
+          gradeMark.classList.add("text-rose-500");
+          input.classList.add("border-rose-400", "text-rose-600");
+          feedback.classList.remove("hidden");
+        }
+      });
+
+      isGraded = true;
+      scoreBanner.classList.remove("hidden");
+      scoreValue.textContent = `${correctCount} / ${questions.length}`;
+      if (correctCount === questions.length) {
+        scoreIcon.textContent = "★";
+        scoreHeadline.textContent = "완벽합니다! 모든 문제를 맞혔습니다.";
+        scoreDetail.textContent = "어휘를 아주 정확하게 이해하고 있습니다.";
+      } else {
+        scoreIcon.textContent = "✓";
+        scoreHeadline.textContent = "채점이 완료되었습니다.";
+        scoreDetail.textContent = "틀린 문제(X) 아래에 표시된 정답과 해설을 확인해 보세요.";
+      }
+      scoreBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    resetQuizBtn.addEventListener("click", () => {
+      renderQuiz(currentQuizData);
+      showToast("입력한 내용이 초기화되었습니다.");
+    });
+
+    quizTypeSelect.addEventListener("change", (e) => {
+      quizType = e.target.value;
+      renderQuiz(currentQuizData);
+    });
+
+    toggleTeacherAnswerBtn.addEventListener("click", () => {
+      showTeacherAnswers = !showTeacherAnswers;
+      teacherToggleText.textContent = showTeacherAnswers ? "교사용 정답 숨기기" : "교사용 정답 보기";
+      toggleTeacherAnswerBtn.classList.toggle("bg-indigo-50", showTeacherAnswers);
+      toggleTeacherAnswerBtn.classList.toggle("border-indigo-300", showTeacherAnswers);
+      toggleTeacherAnswerBtn.classList.toggle("text-indigo-800", showTeacherAnswers);
+
+      const feedbacks = quizList.querySelectorAll(".answer-feedback");
+      feedbacks.forEach(fb => {
+        if (showTeacherAnswers) {
+          fb.classList.remove("hidden");
+        } else if (!isGraded) {
+          fb.classList.add("hidden");
+        }
+      });
+    });
+
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) {
+            return response;
+          }
+          if (response.status === 429 || response.status >= 500) {
+            if (attempt === maxRetries) {
+              throw new Error(`서버 응답 오류 (HTTP ${response.status})`);
+            }
+          } else {
+            const errBody = await response.text();
+            throw new Error(`요청 오류 (HTTP ${response.status}): ${errBody}`);
+          }
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+        }
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+    }
+
+    async function generateVocabFields(word, level) {
+      const apiUrl = "/api/generate";
+
+      const systemPrompt = `너는 한국어 교육 경력 20년의 어휘 담당 교사야.
+학습자 등급에 맞춘 체계적인 '5대 한국어 어휘장'을 설계해야 한다.
+
+반드시 지켜야 할 규칙:
+1. fields 배열에는 정확히 다음 5개의 어휘장을 순서대로 생성하며, title은 다른 이름을 지어내지 않고 정확히 아래 이름 그대로 사용한다:
+   - "의미 관계 어휘장" (의미적 관련성을 가진 단어)
+   - "통합 관계 어휘장" (제시어와 함께 자주 사용되는 단어, 연어)
+   - "상하 관계 어휘장" (상위어와 하위어의 계층)
+   - "연상 어휘장" (이 단어에서 떠오르는 단어)
+   - "어휘 형성 어휘장" (제시어가 포함된 합성어와 파생어)
+2. 각 어휘장마다 5~8개의 어휘를 제시하고, 각 어휘의 example 필드에는 실제로 쓰이는 짧은 예구를 괄호 없이 순수 텍스트로 적는다. (예: "여름에 바다로 휴가를 가다")
+3. 추상적이거나 지나치게 어려운 전문 용어 대신, 구체적인 사물과 일상 단어를 중심으로 고른다.
+4. 요청된 학습자 등급(예: 2급) 학습자가 모를 만한 어휘에는 isDifficult를 true로 설정하고, easyExplanation에 같은 뜻의 더 쉬운 한국어 풀이를 적는다. 쉬운 단어는 isDifficult를 false, easyExplanation을 빈 문자열("")로 둔다.
+5. "상하 관계 어휘장"의 모든 항목에는 tag 필드에 반드시 "상위어" 또는 "하위어"를 적는다. (최소 1개 이상의 상위어와 여러 개의 하위어 포함). 나머지 4개 어휘장의 tag 필드는 빈 문자열("")로 둔다.`;
+
+      const userQuery = `제시어: ${word}\n학습자 등급: ${level}\n위 제시어와 학습자 등급에 맞춰 다섯 가지 한국어 어휘장을 생성해 줘.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              word: { type: "STRING" },
+              level: { type: "STRING" },
+              fields: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    title: { type: "STRING" },
+                    items: {
+                      type: "ARRAY",
+                      items: {
+                        type: "OBJECT",
+                        properties: {
+                          word: { type: "STRING" },
+                          example: { type: "STRING" },
+                          tag: { type: "STRING" },
+                          isDifficult: { type: "BOOLEAN" },
+                          easyExplanation: { type: "STRING" }
+                        },
+                        required: ["word", "example", "tag", "isDifficult", "easyExplanation"]
+                      }
+                    }
+                  },
+                  required: ["title", "items"]
+                }
+              }
+            },
+            required: ["word", "level", "fields"]
+          }
+        }
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error("AI로부터 유효한 어휘장 데이터를 받지 못했습니다.");
+      }
+
+      const parsed = JSON.parse(rawText);
+      parsed.word = word;
+      parsed.level = level;
+      return parsed;
+    }
+
+    async function generateQuizFromVocab(vocabData, count) {
+      const apiUrl = "/api/generate";
+
+      const vocabSummary = (vocabData.fields || []).map((f, idx) => {
+        const meta = FIXED_FIELD_META[idx];
+        const title = meta ? meta.title : f.title;
+        const words = (f.items || []).map(it => it.word).join(", ");
+        return `- ${title}: ${words}`;
+      }).join("\n");
+
+      const systemPrompt = `너는 한국어 교육 경력 20년의 어휘 평가 전문가야.
+주어진 5대 어휘장의 단어들을 골고루 활용하여, 학습자 등급에 딱 맞는 자연스러운 '빈칸 채우기 문제'를 만들어야 한다.
+
+반드시 지켜야 할 규칙:
+1. 정확히 ${count}개의 문제를 생성한다.
+2. 각 문제의 sentence에는 정답이 들어갈 자리를 정확히 '___' (언더바 3개)로 표시한다.
+3. 문장은 요청된 학습자 등급(${vocabData.level})이 이해할 수 있는 자연스러운 일상 문장으로 작성한다.
+4. answer에는 빈칸에 들어갈 정확한 정답 단어를 적는다.
+5. hint에는 직접 쓰기 유형을 위한 짧은 뜻풀이 또는 기본형을 적는다.
+6. sourceField에는 해당 단어가 속한 어휘장 이름(예: "연상 어휘장", "어휘 형성 어휘장" 등)을 적는다.
+7. explanation에는 왜 이 단어가 정답인지 학습자가 이해하기 쉬운 한 줄 해설을 적는다.`;
+
+      const userQuery = `제시어: ${vocabData.word}\n학습자 등급: ${vocabData.level}\n\n[활용할 5대 어휘장 단어 목록]\n${vocabSummary}\n\n위 단어들을 골고루 활용해서 빈칸 채우기 문제 ${count}개를 JSON 형식으로 만들어 줘.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    sentence: { type: "STRING" },
+                    answer: { type: "STRING" },
+                    hint: { type: "STRING" },
+                    sourceField: { type: "STRING" },
+                    explanation: { type: "STRING" }
+                  },
+                  required: ["sentence", "answer", "hint", "sourceField", "explanation"]
+                }
+              }
+            },
+            required: ["questions"]
+          }
+        }
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error("AI로부터 유효한 문제 데이터를 받지 못했습니다.");
+      }
+
+      const parsed = JSON.parse(rawText);
+      return {
+        word: vocabData.word,
+        level: vocabData.level,
+        questions: parsed.questions || []
+      };
+    }
+
+    async function handleGenerate(word, level) {
+      const trimmedWord = word.trim();
+      if (!trimmedWord) {
+        showToast("제시어를 입력해 주세요.");
+        wordInput.focus();
+        return;
+      }
+
+      switchTab("vocab");
+      errorBox.classList.add("hidden");
+      resultSection.classList.add("hidden");
+      loadingTitle.textContent = `'${trimmedWord}' (${level}) 어휘장을 설계하고 있습니다...`;
+      loadingSubtitle.textContent = "학습자 등급에 맞는 일상 어휘와 예구를 선별하는 중입니다.";
+      loadingBox.classList.remove("hidden");
+      generateBtn.disabled = true;
+
+      try {
+        const data = await generateVocabFields(trimmedWord, level);
+        renderVocabFields(data);
+        loadingBox.classList.add("hidden");
+        resultSection.classList.remove("hidden");
+        showToast(`'${trimmedWord}' 어휘장이 생성되었습니다.`);
+      } catch (err) {
+        loadingBox.classList.add("hidden");
+        resultSection.classList.remove("hidden");
+        errorMessage.textContent = err.message || "네트워크 연결을 확인한 뒤 다시 시도해 주세요.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        generateBtn.disabled = false;
+      }
+    }
+
+    async function handleGenerateQuiz() {
+      const count = parseInt(quizCountSelect.value, 10) || 8;
+      errorBox.classList.add("hidden");
+      quizSection.classList.add("hidden");
+      loadingTitle.textContent = `'${currentData.word}' (${currentData.level}) 빈칸 채우기 문제를 만들고 있습니다...`;
+      loadingSubtitle.textContent = `5대 어휘장의 단어를 골고루 활용해 ${count}문항을 출제하는 중입니다.`;
+      loadingBox.classList.remove("hidden");
+      generateQuizBtn.disabled = true;
+
+      try {
+        const quizData = await generateQuizFromVocab(currentData, count);
+        renderQuiz(quizData);
+        loadingBox.classList.add("hidden");
+        quizSection.classList.remove("hidden");
+        showToast(`'${currentData.word}' 빈칸 문제 ${quizData.questions.length}문항이 생성되었습니다.`);
+      } catch (err) {
+        loadingBox.classList.add("hidden");
+        quizSection.classList.remove("hidden");
+        errorMessage.textContent = err.message || "문제 생성 중 오류가 발생했습니다. 다시 시도해 주세요.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        generateQuizBtn.disabled = false;
+      }
+    }
+
+    generateQuizBtn.addEventListener("click", handleGenerateQuiz);
+
+    vocabForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleGenerate(wordInput.value, levelSelect.value);
+    });
+
+    chipBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedWord = btn.getAttribute("data-word");
+        wordInput.value = selectedWord;
+        handleGenerate(selectedWord, levelSelect.value);
+      });
+    });
+
+    function formatDataAsPlainText(data) {
+      const lines = [];
+      lines.push(`[한국어 어휘장] 제시어: ${data.word} (학습자 등급: ${data.level})`);
+      lines.push("");
+
+      FIXED_FIELD_META.forEach((meta, idx) => {
+        const field = data.fields?.[idx];
+        const items = field?.items || [];
+        lines.push(`${meta.number}. ${meta.title}`);
+        items.forEach((item) => {
+          const tagPart = item.tag ? `[${item.tag.replace(/^\[|\]$/g, "")}] ` : "";
+          const diffPart = item.isDifficult && item.easyExplanation ? ` ★ → ${item.easyExplanation}` : "";
+          lines.push(`- ${tagPart}${item.word} (${item.example})${diffPart}`);
+        });
+        lines.push("");
+      });
+
+      return lines.join("\n").trim();
+    }
+
+    function formatQuizAsPlainText(quizData) {
+      const lines = [];
+      const questions = quizData.questions || [];
+      lines.push(`[한국어 어휘 빈칸 채우기 문제] 주제: ${quizData.word} (등급: ${quizData.level})`);
+      lines.push("");
+
+      if (quizType === "wordbank") {
+        const bank = shuffleArray(questions.map(q => q.answer)).join("  |  ");
+        lines.push(`<보기> ${bank}`);
+        lines.push("");
+      }
+
+      questions.forEach((q, idx) => {
+        const hintText = quizType === "write" && q.hint ? ` (힌트: ${q.hint})` : "";
+        lines.push(`${idx + 1}. ${q.sentence}${hintText}`);
+      });
+
+      lines.push("");
+      lines.push("[정답 및 해설]");
+      questions.forEach((q, idx) => {
+        lines.push(`${idx + 1}. ${q.answer} - ${q.explanation}`);
+      });
+
+      return lines.join("\n").trim();
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const textToCopy = activeTab === "vocab"
+        ? formatDataAsPlainText(currentData)
+        : formatQuizAsPlainText(currentQuizData);
+
+      const textarea = document.createElement("textarea");
+      textarea.value = textToCopy;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        showToast(activeTab === "vocab"
+          ? "어휘장 전체 텍스트가 클립보드에 복사되었습니다."
+          : "빈칸 채우기 문제지와 정답이 클립보드에 복사되었습니다.");
+      } catch (err) {
+        showToast("복사에 실패했습니다. 다시 시도해 주세요.");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    printBtn.addEventListener("click", () => {
+      window.print();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderVocabFields(INITIAL_DATA);
+      renderQuiz(INITIAL_QUIZ_DATA);
+    });
+  </script>
+</body>
+</html>
